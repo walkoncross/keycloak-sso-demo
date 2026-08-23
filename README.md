@@ -6,7 +6,7 @@
 
 | 组件 | 版本/说明 | 地址 |
 |---|---|---|
-| Keycloak | 26.7.2(`start-dev` 模式,容器 `angry_allen`) | `http://localhost:8080` |
+| Keycloak | 26.7.2(`start-dev` 模式,容器 `keycloak`) | `http://localhost:8080` |
 | 管理台 | 登录用永久管理员账号(初始 `KEYCLOAK_ADMIN=admin` 引导的是**临时**管理员,已删除并另建了正式管理员) | `http://localhost:8080/admin` |
 | realm | `myrealm` | — |
 | client | `myclient`,**public 类型**(无 secret,用 PKCE) | — |
@@ -19,15 +19,15 @@
 
 ```bash
 # 注意:宿主机端口映射必须带上 -p,否则容器内起了也访问不到
-docker rm -f angry_allen
-docker run -d --name angry_allen \
+docker rm -f keycloak
+docker run -d --name keycloak \
   -p 8080:8080 \
   -e KEYCLOAK_ADMIN=admin \
   -e KEYCLOAK_ADMIN_PASSWORD=admin \
   quay.io/keycloak/keycloak:26.7.2 start-dev
 ```
 
-- 启动约 30 秒,`docker logs -f angry_allen` 看到 `started in ... Listening on: http://0.0.0.0:8080` 即就绪。
+- 启动约 30 秒,`docker logs -f keycloak` 看到 `started in ... Listening on: http://0.0.0.0:8080` 即就绪。
 - 用环境变量引导的 admin 属于**临时管理员**,管理台会提示"create a permanent admin account and delete the temporary one"。处理方式:Users 里建一个永久管理员(设非临时密码、Role mappings 里 Assign role 并选 **Filter by realm roles** 才能看到 `admin` 角色),然后删掉临时账号。
 - 密钥存在容器内 H2(`/opt/keycloak/data/h2`),**容器重建会重新生成全套密钥(kid 全变)**,生产要挂数据卷。
 
@@ -40,7 +40,7 @@ docker compose down       # 停止(数据保留)
 docker compose down -v    # 停止并清空数据卷(重新初始化)
 ```
 
-> 注意:`docker compose up` 会占用 8080,如果之前手动 `docker run` 的 `angry_allen` 还在跑,先 `docker stop angry_allen` 再起 compose。
+> 注意:`docker compose up` 会占用 8080,如果之前手动 `docker run` 的 `keycloak` 还在跑,先 `docker stop keycloak` 再起 compose。
 
 ### 2.2 Keycloak 管理台配置
 
